@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/dashboard", "/campaigns", "/contacts", "/segments", "/media", "/settings", "/users", "/logs", "/api", "/unsubscribe", "/login"],
     },
-    sitemap: `${process.env.APP_URL || "https://zcashafrique.vercel.app"}/sitemap.xml`,
+    sitemap: `${getSiteUrl()}/sitemap.xml`,
   };
 }

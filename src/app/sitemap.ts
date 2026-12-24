@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.APP_URL || "https://zcashafrique.vercel.app";
+  const base = getSiteUrl();
   return [
     {
       url: base,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Source_Sans_3 } from "next/font/google";
 import "./globals.css";
+import { getSiteUrl } from "@/lib/site-url";
 
 const sans = Source_Sans_3({
   subsets: ["latin"],
@@ -8,7 +9,7 @@ const sans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL || "https://zcashafrique.vercel.app"),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Zcash Afrique — Newsletters",
     template: "%s · Zcash Afrique",
