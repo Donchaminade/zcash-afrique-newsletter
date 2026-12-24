@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/send-batches",
-      "schedule": "* * * * *"
+      "schedule": "0 6 * * *"
     }
   ]
 }

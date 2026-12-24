@@ -41,7 +41,7 @@ La base et le stockage de production prioritaires sont **Supabase** (PostgreSQL 
 | `SUPABASE_SERVICE_ROLE_KEY` | Clé service role Storage |
 | `SUPABASE_STORAGE_BUCKET` | `newsletter-media` |
 
-6. Déployer. Le cron Vercel (`vercel.json`) traite des lots de 50 destinataires.
+6. Déployer. Un envoi immédiat vide la file par lots de 50 destinataires dans la même requête. Le cron Vercel (`vercel.json`) tourne une fois par jour (limite de l'offre gratuite Hobby) pour les campagnes programmées et les lots restants. Pour une cadence plus fine, un planificateur externe gratuit (ex. cron-job.org) peut appeler `/api/cron/send-batches` avec l'en-tête `Authorization: Bearer <CRON_SECRET>`.
 
 ### Alternatives
 

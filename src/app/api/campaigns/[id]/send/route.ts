@@ -41,7 +41,19 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
     const queued = await store.enqueueCampaign(id);
     await store.updateCampaign(id, { status: "sending", sendMode: "immediate", lastRunAt: new Date().toISOString() });
-    const batch = await processSendBatch(getRequestOrigin(request));
+    // Le cron Vercel gratuit ne tourne qu'une fois par jour : on vide la file
+    // ici même, par lots, dans la limite de temps d'une fonction serverless.
+    const origin = getRequestOrigin(request);
+    const deadline = Date.now() + 45_000;
+    let batch = await processSendBatch(origin);
+    const totals = { processed: batch.processed, sent: batch.sent, failed: batch.failed };
+    while (batch.processed > 0 && Date.now() < deadline) {
+      batch = await processSendBatch(origin);
+      totals.processed += batch.processed;
+      totals.sent += batch.sent;
+      totals.failed += batch.failed;
+    }
+    batch = { ...batch, ...totals };
     await audit(user, "campaigns", "update", id, campaign.name, { action: "send", queued, batch });
     return NextResponse.json({ queued, batch, sandbox: batch.sandbox });
   });
