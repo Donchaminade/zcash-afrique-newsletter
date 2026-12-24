@@ -42,7 +42,15 @@ function getPool(): Pool {
     pool = new Pool({
       connectionString,
       ssl: connectionString.includes("localhost") ? undefined : { rejectUnauthorized: false },
-      max: 5,
+      // Serverless : peu de connexions par instance, libérées vite, pour ne pas
+      // saturer le pooler Supabase en mode session (15 clients max).
+      max: 2,
+      idleTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 10_000,
+      allowExitOnIdle: true,
+    });
+    pool.on("error", () => {
+      // Une connexion inactive coupée par le pooler ne doit pas faire planter la fonction.
     });
   }
   return pool;
