@@ -32,22 +32,22 @@ export function OwlMascot({ covering, look = 0 }: { covering: boolean; look?: nu
         className="owl-wing owl-wing-left"
         style={{
           transformOrigin: "46px 104px",
-          transform: covering ? "translate(8px, -40px) rotate(-18deg)" : "translate(0, 0) rotate(0deg)",
+          transform: covering ? "translate(11px, -36px) rotate(-30deg)" : "translate(0, 0) rotate(0deg)",
           transition: "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-        <ellipse cx="52" cy="98" rx="15" ry="10" fill="#F4B728" stroke="#111214" strokeWidth="2.5" transform="rotate(-30 52 98)" />
+        <ellipse cx="52" cy="98" rx="17" ry="13" fill="#F4B728" stroke="#111214" strokeWidth="2.5" transform="rotate(-30 52 98)" />
         <path d="M46 94l3 4M52 91l2 4" stroke="#111214" strokeWidth="1.6" strokeLinecap="round" />
       </g>
       <g
         className="owl-wing owl-wing-right"
         style={{
           transformOrigin: "114px 104px",
-          transform: covering ? "translate(-8px, -40px) rotate(18deg)" : "translate(0, 0) rotate(0deg)",
+          transform: covering ? "translate(-11px, -36px) rotate(30deg)" : "translate(0, 0) rotate(0deg)",
           transition: "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-        <ellipse cx="108" cy="98" rx="15" ry="10" fill="#F4B728" stroke="#111214" strokeWidth="2.5" transform="rotate(30 108 98)" />
+        <ellipse cx="108" cy="98" rx="17" ry="13" fill="#F4B728" stroke="#111214" strokeWidth="2.5" transform="rotate(30 108 98)" />
         <path d="M114 94l-3 4M108 91l-2 4" stroke="#111214" strokeWidth="1.6" strokeLinecap="round" />
       </g>
       {/* pieds */}
