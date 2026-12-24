@@ -45,9 +45,9 @@ export default function MediaPage() {
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Médias</h1>
-          <p className="text-sm text-[#64748B]">Stockage actif : {storage === "supabase" ? "Supabase Storage" : storage}</p>
+          <p className="text-sm text-[#5F6368]">Stockage actif : {storage === "supabase" ? "Supabase Storage" : storage}</p>
         </div>
-        <label className="cursor-pointer rounded-lg bg-[#0F172A] px-3.5 py-2 text-sm text-white">
+        <label className="cursor-pointer rounded-lg bg-[#F4B728] px-3.5 py-2 text-sm font-semibold text-[#111214] hover:bg-[#E9AC1C]">
           Ajouter une image
           <input
             type="file"
@@ -66,7 +66,7 @@ export default function MediaPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset.publicUrl} alt={asset.altText} className="h-32 w-full rounded-lg object-cover" />
             <p className="mt-3 truncate text-sm font-medium">{asset.filename}</p>
-            <p className="break-all text-xs text-[#64748B]">{asset.publicUrl}</p>
+            <p className="break-all text-xs text-[#5F6368]">{asset.publicUrl}</p>
             <Button variant="ghost" className="mt-2" onClick={() => setPending(asset)}>
               Supprimer
             </Button>
@@ -74,7 +74,7 @@ export default function MediaPage() {
         ))}
       </div>
       <Modal open={Boolean(pending)} title="Supprimer le média" onClose={() => setPending(null)}>
-        <p className="text-sm text-[#475569]">Confirmer la suppression de {pending?.filename} ?</p>
+        <p className="text-sm text-[#4B4F54]">Confirmer la suppression de {pending?.filename} ?</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setPending(null)}>
             Annuler

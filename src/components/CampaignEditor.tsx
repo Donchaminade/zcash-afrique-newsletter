@@ -244,7 +244,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
       <div className="space-y-4">
         <Card>
           <h1 className="text-2xl font-semibold">Éditeur de newsletter</h1>
-          <p className="mt-1 text-sm text-[#64748B]">Le branding Zcash Afrique s&apos;applique automatiquement à l&apos;aperçu.</p>
+          <p className="mt-1 text-sm text-[#5F6368]">Le branding Zcash Afrique s&apos;applique automatiquement à l&apos;aperçu.</p>
           <div className="mt-4 grid gap-3">
             <div>
               <Label>Nom interne</Label>
@@ -289,7 +289,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
                             : [...(campaign.segmentIds || []), segment.id],
                         })
                       }
-                      className={`rounded-full border px-3 py-1 text-sm ${checked ? "border-[#0F172A] bg-[#0F172A] text-white" : "border-[#E5E7EB] bg-white"}`}
+                      className={`rounded-full border px-3 py-1 text-sm ${checked ? "border-[#111214] bg-[#111214] text-white" : "border-[#E5E7EB] bg-white"}`}
                     >
                       {segment.name}
                     </button>
@@ -324,7 +324,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
           <div className="space-y-3">
             {(campaign.blocks || []).map((block) => (
               <div key={block.id} className="rounded-xl border border-[#E5E7EB] p-3">
-                <p className="mb-2 text-xs uppercase tracking-wide text-[#64748B]">{BLOCK_LABELS[block.type] ?? block.type}</p>
+                <p className="mb-2 text-xs uppercase tracking-wide text-[#5F6368]">{BLOCK_LABELS[block.type] ?? block.type}</p>
                 {block.type === "heading" || block.type === "paragraph" ? (
                   <Textarea value={block.text} onChange={(event) => updateBlock(block.id, { text: event.target.value })} rows={3} />
                 ) : null}
@@ -344,7 +344,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
                 {block.type === "image" ? (
                   <div className="space-y-2">
                     <Input value={block.alt} onChange={(event) => updateBlock(block.id, { alt: event.target.value })} placeholder="Texte alternatif" />
-                    <p className="break-all text-xs text-[#64748B]">{block.src}</p>
+                    <p className="break-all text-xs text-[#5F6368]">{block.src}</p>
                   </div>
                 ) : null}
               </div>
@@ -394,7 +394,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
               Envoyer un mail de test
             </Button>
           </div>
-          {message ? <p className="mt-3 text-sm text-[#475569]">{message}</p> : null}
+          {message ? <p className="mt-3 text-sm text-[#4B4F54]">{message}</p> : null}
         </Card>
       </div>
 
@@ -409,17 +409,17 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
             Mobile
           </Button>
         </div>
-        <div className="overflow-auto rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-3">
+        <div className="overflow-auto rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] p-3">
           <iframe
             title="Aperçu de la newsletter"
             srcDoc={html}
-            style={{ width: previewWidth, maxWidth: "100%", height: 720, border: 0, background: branding?.backgroundColor || "#F8FAFC" }}
+            style={{ width: previewWidth, maxWidth: "100%", height: 720, border: 0, background: branding?.backgroundColor || "#F7F7F5" }}
           />
         </div>
       </Card>
 
       <Modal open={confirmSend} title="Confirmer l'envoi" onClose={() => setConfirmSend(false)}>
-        <p className="text-sm text-[#475569]">
+        <p className="text-sm text-[#4B4F54]">
           L&apos;envoi immédiat place les destinataires en file. Tant que le mode sandbox est actif, aucun email réel n&apos;est envoyé.
         </p>
         <div className="mt-4 flex justify-end gap-2">
@@ -454,7 +454,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
             </select>
           </div>
           {nextRuns.length > 0 ? (
-            <ul className="text-sm text-[#475569]">
+            <ul className="text-sm text-[#4B4F54]">
               {nextRuns.map((item) => (
                 <li key={item}>Prochaine exécution : {item}</li>
               ))}

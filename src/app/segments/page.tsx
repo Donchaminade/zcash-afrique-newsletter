@@ -79,7 +79,7 @@ export default function SegmentsPage() {
         {segments.map((segment) => (
           <Card key={segment.id}>
             <h2 className="text-lg font-semibold">{segment.name}</h2>
-            <p className="mt-1 text-sm text-[#64748B]">{segment.description}</p>
+            <p className="mt-1 text-sm text-[#5F6368]">{segment.description}</p>
             <p className="mt-3 text-sm">{segment.memberCount} contacts</p>
             <div className="mt-4 flex gap-2">
               <Button variant="secondary" onClick={() => rename(segment)}>
@@ -93,7 +93,7 @@ export default function SegmentsPage() {
         ))}
       </div>
       <Modal open={Boolean(pending)} title="Supprimer le segment" onClose={() => setPending(null)}>
-        <p className="text-sm text-[#475569]">Confirmer la suppression de {pending?.name} ?</p>
+        <p className="text-sm text-[#4B4F54]">Confirmer la suppression de {pending?.name} ?</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setPending(null)}>
             Annuler

@@ -71,7 +71,7 @@ export default function ContactsPage() {
         </button>
       </div>
       <Card
-        className={`mb-4 ${drag ? "border-[#C88A1E]" : ""}`}
+        className={`mb-4 ${drag ? "border-[#9A6700]" : ""}`}
       >
         <div
           onDragOver={(event) => {
@@ -89,9 +89,9 @@ export default function ContactsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-semibold">Import CSV</h2>
-              <p className="text-sm text-[#64748B]">Exports Luma et CSV standards. Déduplication insensible à la casse.</p>
+              <p className="text-sm text-[#5F6368]">Exports Luma et CSV standards. Déduplication insensible à la casse.</p>
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0F172A] px-3.5 py-2 text-sm text-white">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#F4B728] px-3.5 py-2 text-sm font-semibold text-[#111214] hover:bg-[#E9AC1C]">
               <Upload className="h-4 w-4" strokeWidth={1.75} />
               Choisir un fichier
               <input
@@ -107,7 +107,7 @@ export default function ContactsPage() {
           </div>
         </div>
         {report ? (
-          <div className="mt-4 rounded-lg bg-[#F8FAFC] p-3 text-sm">
+          <div className="mt-4 rounded-lg bg-[#F7F7F5] p-3 text-sm">
             Ajoutés : {report.added} · Doublons ignorés : {report.duplicates} · Invalides : {report.invalid}
           </div>
         ) : null}
@@ -136,11 +136,11 @@ export default function ContactsPage() {
                   <p className="font-medium">
                     {contact.firstName} {contact.lastName}
                   </p>
-                  <p className="text-xs text-[#64748B]">{contact.email}</p>
+                  <p className="text-xs text-[#5F6368]">{contact.email}</p>
                 </div>
                 <StatusPill value={contact.status} />
               </div>
-              <p className="mt-2 text-xs text-[#64748B]">
+              <p className="mt-2 text-xs text-[#5F6368]">
                 {contact.tags.join(", ") || "Sans tag"} · {contact.source}
               </p>
               <Button className="mt-2" variant="ghost" onClick={() => setPending(contact)}>
@@ -151,7 +151,7 @@ export default function ContactsPage() {
         </div>
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
-            <thead className="text-[#64748B]">
+            <thead className="text-[#5F6368]">
               <tr>
                 <th className="pb-2 font-medium whitespace-nowrap">Contact</th>
                 <th className="pb-2 font-medium whitespace-nowrap">Tags</th>
@@ -167,7 +167,7 @@ export default function ContactsPage() {
                     <p className="font-medium whitespace-nowrap">
                       {contact.firstName} {contact.lastName}
                     </p>
-                    <p className="text-xs text-[#64748B] whitespace-nowrap">{contact.email}</p>
+                    <p className="text-xs text-[#5F6368] whitespace-nowrap">{contact.email}</p>
                   </td>
                   <td className="py-3 pr-4 whitespace-nowrap">{contact.tags.join(", ")}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">{contact.source}</td>
@@ -186,7 +186,7 @@ export default function ContactsPage() {
         </div>
       </Card>
       <Modal open={Boolean(pending)} title="Supprimer le contact" onClose={() => setPending(null)}>
-        <p className="text-sm text-[#475569]">Confirmer la suppression de {pending?.email} ?</p>
+        <p className="text-sm text-[#4B4F54]">Confirmer la suppression de {pending?.email} ?</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setPending(null)}>
             Annuler

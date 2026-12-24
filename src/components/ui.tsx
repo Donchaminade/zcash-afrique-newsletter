@@ -3,7 +3,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-[#E5E7EB] bg-white p-5 ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5 ${className}`}>{children}</section>;
 }
 
 export function Button({
@@ -13,14 +13,14 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost" }) {
   const styles = {
-    primary: "bg-[#0F172A] text-white hover:bg-[#1E293B]",
-    secondary: "border border-[#E5E7EB] bg-white text-[#0F172A] hover:bg-[#F8FAFC]",
-    danger: "bg-[#B45309] text-white hover:bg-[#92400E]",
-    ghost: "text-[#0F172A] hover:bg-[#F8FAFC]",
+    primary: "bg-[#F4B728] text-[#111214] font-semibold hover:bg-[#E9AC1C] active:scale-[0.98]",
+    secondary: "border border-[#E5E7EB] bg-white text-[#111214] hover:border-[#C98A00] hover:bg-[#F7F7F5]",
+    danger: "bg-[#B91C1C] text-white hover:bg-[#991B1B]",
+    ghost: "text-[#111214] hover:bg-[#F7F7F5]",
   }[variant];
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all disabled:opacity-50 ${styles} ${className}`}
       {...props}
     >
       {children}
@@ -32,7 +32,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#C88A1E] ${props.className || ""}`}
+      className={`w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111214] outline-none focus:border-[#C98A00] focus:ring-2 focus:ring-[#F4B728]/40 ${props.className || ""}`}
     />
   );
 }
@@ -41,13 +41,13 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...props}
-      className={`w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#C88A1E] ${props.className || ""}`}
+      className={`w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111214] outline-none focus:border-[#C98A00] focus:ring-2 focus:ring-[#F4B728]/40 ${props.className || ""}`}
     />
   );
 }
 
 export function Label({ children }: { children: ReactNode }) {
-  return <label className="mb-1 block text-sm font-medium text-[#0F172A]">{children}</label>;
+  return <label className="mb-1 block text-sm font-medium text-[#111214]">{children}</label>;
 }
 
 export function Modal({
@@ -63,11 +63,11 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111214]/40 p-4">
       <div className="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="text-sm text-[#64748B]" aria-label="Fermer">
+          <button type="button" onClick={onClose} className="text-sm text-[#5F6368]" aria-label="Fermer">
             Fermer
           </button>
         </div>
@@ -82,10 +82,10 @@ export function StatusPill({ value }: { value: string }) {
     active: "bg-[#ECFDF5] text-[#0F766E]",
     sent: "bg-[#ECFDF5] text-[#0F766E]",
     scheduled: "bg-[#FFFBEB] text-[#B45309]",
-    draft: "bg-[#F8FAFC] text-[#475569]",
+    draft: "bg-[#F7F7F5] text-[#4B4F54]",
     paused: "bg-[#FFF7ED] text-[#C2410C]",
     cancelled: "bg-[#FEF2F2] text-[#B91C1C]",
-    unsubscribed: "bg-[#F8FAFC] text-[#64748B]",
+    unsubscribed: "bg-[#F7F7F5] text-[#5F6368]",
     bounced: "bg-[#FEF2F2] text-[#B91C1C]",
     queued: "bg-[#FFFBEB] text-[#B45309]",
     failed: "bg-[#FEF2F2] text-[#B91C1C]",
@@ -105,7 +105,7 @@ export function StatusPill({ value }: { value: string }) {
     sending: "Envoi",
   };
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${map[value] || "bg-[#F8FAFC] text-[#475569]"}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${map[value] || "bg-[#F7F7F5] text-[#4B4F54]"}`}>
       {labels[value] || value}
     </span>
   );

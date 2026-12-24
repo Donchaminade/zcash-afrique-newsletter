@@ -33,14 +33,14 @@ export default function LogsPage() {
         <button
           type="button"
           onClick={() => setTab("audit")}
-          className={`rounded-full px-3 py-1.5 text-sm ${tab === "audit" ? "bg-[#0F172A] text-white" : "border border-[#E5E7EB] bg-white"}`}
+          className={`rounded-full px-3 py-1.5 text-sm ${tab === "audit" ? "bg-[#111214] text-white" : "border border-[#E5E7EB] bg-white"}`}
         >
           Actions utilisateurs
         </button>
         <button
           type="button"
           onClick={() => setTab("sends")}
-          className={`rounded-full px-3 py-1.5 text-sm ${tab === "sends" ? "bg-[#0F172A] text-white" : "border border-[#E5E7EB] bg-white"}`}
+          className={`rounded-full px-3 py-1.5 text-sm ${tab === "sends" ? "bg-[#111214] text-white" : "border border-[#E5E7EB] bg-white"}`}
         >
           Logs d&apos;envois
         </button>
@@ -58,10 +58,10 @@ export default function LogsPage() {
                 <p className="text-sm font-medium">
                   {log.userEmail} · {log.module} · {log.action}
                 </p>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#5F6368]">
                   {log.entityLabel} · {new Date(log.createdAt).toLocaleString("fr-FR")}
                 </p>
-                <pre className="mt-2 overflow-x-auto text-xs text-[#475569]">{JSON.stringify(log.details, null, 2)}</pre>
+                <pre className="mt-2 overflow-x-auto text-xs text-[#4B4F54]">{JSON.stringify(log.details, null, 2)}</pre>
               </article>
             ))}
           </div>
@@ -70,7 +70,7 @@ export default function LogsPage() {
         <Card>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-[#64748B]">
+              <thead className="text-[#5F6368]">
                 <tr>
                   <th className="pb-2 font-medium">Campagne</th>
                   <th className="pb-2 font-medium">Destinataire</th>
@@ -88,7 +88,7 @@ export default function LogsPage() {
                       <StatusPill value={log.status} />
                     </td>
                     <td className="py-3">{log.provider}</td>
-                    <td className="py-3 text-xs text-[#64748B]">{log.errorMessage || "—"}</td>
+                    <td className="py-3 text-xs text-[#5F6368]">{log.errorMessage || "—"}</td>
                   </tr>
                 ))}
               </tbody>

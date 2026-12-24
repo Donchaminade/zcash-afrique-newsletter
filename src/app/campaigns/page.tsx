@@ -46,7 +46,7 @@ export default function CampaignsPage() {
     <AppShell>
       <div className="mb-6 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Campagnes</h1>
-        <Link href="/campaigns/new" className="rounded-lg bg-[#0F172A] px-3.5 py-2 text-sm font-medium text-white">
+        <Link href="/campaigns/new" className="rounded-lg bg-[#F4B728] px-3.5 py-2 text-sm font-semibold text-[#111214] hover:bg-[#E9AC1C]">
           Nouvelle campagne
         </Link>
       </div>
@@ -59,11 +59,11 @@ export default function CampaignsPage() {
                   <Link href={`/campaigns/${campaign.id}`} className="font-medium">
                     {campaign.name}
                   </Link>
-                  <p className="text-xs text-[#64748B]">{campaign.subject}</p>
+                  <p className="text-xs text-[#5F6368]">{campaign.subject}</p>
                 </div>
                 <StatusPill value={campaign.status} />
               </div>
-              <p className="mt-2 text-xs text-[#64748B]">{recurrenceLabel(campaign.recurrence)}</p>
+              <p className="mt-2 text-xs text-[#5F6368]">{recurrenceLabel(campaign.recurrence)}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {campaign.status === "scheduled" ? (
                   <Button variant="secondary" onClick={() => control(campaign.id, "pause")}>
@@ -89,7 +89,7 @@ export default function CampaignsPage() {
         </div>
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
-            <thead className="text-[#64748B]">
+            <thead className="text-[#5F6368]">
               <tr>
                 <th className="pb-2 font-medium">Campagne</th>
                 <th className="pb-2 font-medium">Statut</th>
@@ -104,7 +104,7 @@ export default function CampaignsPage() {
                     <Link href={`/campaigns/${campaign.id}`} className="font-medium">
                       {campaign.name}
                     </Link>
-                    <p className="text-xs text-[#64748B]">{campaign.subject}</p>
+                    <p className="text-xs text-[#5F6368]">{campaign.subject}</p>
                   </td>
                   <td className="py-3">
                     <StatusPill value={campaign.status} />
@@ -139,7 +139,7 @@ export default function CampaignsPage() {
         </div>
       </Card>
       <Modal open={Boolean(pending)} title="Supprimer la campagne" onClose={() => setPending(null)}>
-        <p className="text-sm text-[#475569]">Cette action retire définitivement {pending?.name}.</p>
+        <p className="text-sm text-[#4B4F54]">Cette action retire définitivement {pending?.name}.</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setPending(null)}>
             Annuler

@@ -23,7 +23,7 @@ import {
   toPublicUser,
   withMemberCounts,
 } from "./helpers";
-import { createSeedState, type DemoState } from "./seed";
+import { createSeedState, withZcashDefaults, type DemoState } from "./seed";
 import type { ContactInput, Store } from "./store";
 
 const DEMO_FILE = "/tmp/zcash-afrique-demo-store.json";
@@ -420,7 +420,7 @@ export function createDemoStore(): Store {
       return removed;
     },
     async getBranding() {
-      return loadState().branding;
+      return withZcashDefaults(loadState().branding);
     },
     async updateBranding(patch) {
       let branding: BrandingSettings = loadState().branding;

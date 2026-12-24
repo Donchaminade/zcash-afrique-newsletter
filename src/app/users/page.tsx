@@ -112,7 +112,7 @@ export default function UsersPage() {
       <Card className="mb-4">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-[#64748B]">
+            <thead className="text-[#5F6368]">
               <tr>
                 <th className="pb-2 font-medium">Utilisateur</th>
                 <th className="pb-2 font-medium">Rôle</th>
@@ -124,7 +124,7 @@ export default function UsersPage() {
                 <tr key={user.id} className="border-t border-[#E5E7EB]">
                   <td className="py-3">
                     <p className="font-medium">{user.name}</p>
-                    <p className="text-xs text-[#64748B]">{user.email}</p>
+                    <p className="text-xs text-[#5F6368]">{user.email}</p>
                   </td>
                   <td className="py-3">{user.roleName}</td>
                   <td className="py-3">
@@ -205,7 +205,7 @@ export default function UsersPage() {
         ) : null}
       </Card>
       <Modal open={Boolean(pending)} title="Supprimer l'utilisateur" onClose={() => setPending(null)}>
-        <p className="text-sm text-[#475569]">Confirmer la suppression de {pending?.email} ?</p>
+        <p className="text-sm text-[#4B4F54]">Confirmer la suppression de {pending?.email} ?</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setPending(null)}>
             Annuler

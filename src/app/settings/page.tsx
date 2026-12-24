@@ -181,14 +181,14 @@ export default function SettingsPage() {
         <div className="space-y-4">
           <Card>
             <h2 className="text-lg font-semibold">Base et stockage recommandés</h2>
-            <p className="mt-2 text-sm text-[#475569]">
+            <p className="mt-2 text-sm text-[#4B4F54]">
               Production prioritaire : <strong>Supabase</strong> (PostgreSQL + Storage tout-en-un). Neon et Cloudflare R2 restent
               disponibles via variables d&apos;environnement. Stockage actuellement détecté : <strong>{storage}</strong>.
             </p>
           </Card>
           <Card>
             <h2 className="text-lg font-semibold">Moteur d&apos;envoi</h2>
-            <p className="mt-2 text-sm text-[#475569]">
+            <p className="mt-2 text-sm text-[#4B4F54]">
               Kit est le moteur principal recommandé (gratuit jusqu&apos;à 10 000 contacts). Amazon SES est prêt dans le même
               sélecteur. Le mode Sandbox reste actif par défaut : aucun envoi réel sans GO explicite.
             </p>
@@ -272,7 +272,7 @@ export default function SettingsPage() {
           </Card>
         </div>
       ) : null}
-      {message ? <p className="mt-4 text-sm text-[#475569]">{message}</p> : null}
+      {message ? <p className="mt-4 text-sm text-[#4B4F54]">{message}</p> : null}
     </AppShell>
   );
 }

@@ -29,7 +29,7 @@ import {
   toPublicUser,
   withMemberCounts,
 } from "./helpers";
-import { createSeedState, defaultBranding, defaultProviders } from "./seed";
+import { createSeedState, defaultBranding, defaultProviders, withZcashDefaults } from "./seed";
 import type { ContactInput, Store } from "./store";
 
 let pool: Pool | null = null;
@@ -915,7 +915,7 @@ export function createPostgresStore(): Store {
     async getBranding() {
       await init();
       const result = await query("SELECT * FROM branding_settings WHERE id='default'");
-      return mapBranding(result.rows[0]);
+      return withZcashDefaults(mapBranding(result.rows[0]));
     },
     async updateBranding(patch) {
       await init();

@@ -72,9 +72,9 @@ export function defaultBranding(): BrandingSettings {
     mission: COMMUNITY_MISSION,
     audience: COMMUNITY_AUDIENCE,
     logoUrl: "",
-    primaryColor: "#0F172A",
-    accentColor: "#C88A1E",
-    backgroundColor: "#F8FAFC",
+    primaryColor: "#111214",
+    accentColor: "#F4B728",
+    backgroundColor: "#F7F7F5",
     fontFamily: "Georgia, 'Times New Roman', serif",
     senderName: COMMUNITY_NAME,
     senderEmail: "communaute@zcashafrique.demo",
@@ -93,6 +93,22 @@ export function defaultBranding(): BrandingSettings {
     socialInstagram: "",
     updatedAt: nowIso(),
   };
+}
+
+// Anciennes valeurs par défaut (avant la charte Zcash) : on les remplace par la charte officielle.
+const LEGACY_DEFAULTS: Record<string, string[]> = {
+  primaryColor: ["#0F172A", "#0f172a"],
+  accentColor: ["#C88A1E", "#c88a1e"],
+  backgroundColor: ["#F8FAFC", "#f8fafc"],
+};
+
+export function withZcashDefaults(branding: BrandingSettings): BrandingSettings {
+  const next = { ...branding };
+  const defaults = defaultBranding();
+  for (const key of ["primaryColor", "accentColor", "backgroundColor"] as const) {
+    if (!next[key] || LEGACY_DEFAULTS[key].includes(next[key])) next[key] = defaults[key];
+  }
+  return next;
 }
 
 export function defaultProviders(): ProviderSettings {

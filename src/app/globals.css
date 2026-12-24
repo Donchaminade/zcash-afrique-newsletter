@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f7f5;
+  --foreground: #111214;
+  --zcash-gold: #f4b728;
+  --zcash-gold-strong: #c98a00;
+  --zcash-gold-text: #9a6700;
+  --zcash-ink: #111214;
+  --zcash-border: #e5e7eb;
 }
 
 @theme inline {
@@ -22,9 +27,14 @@ body {
   color: var(--foreground);
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button,
@@ -32,4 +42,43 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+button,
+a,
+label[class*="cursor-pointer"] {
+  transition-property: color, background-color, border-color, transform, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--zcash-gold-strong);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--zcash-gold);
+  color: var(--zcash-ink);
+}
+
+.login-button[data-status="error"] {
+  animation: zcash-shake 420ms ease;
+}
+
+@keyframes zcash-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
