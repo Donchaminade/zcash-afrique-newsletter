@@ -31,6 +31,15 @@ const WELCOME_BLOCKS: EmailBlock[] = [
   { id: "w10", type: "button", label: "Rejoindre WhatsApp", href: COMMUNITY_LINKS.whatsapp },
 ];
 
+const BLOCK_LABELS: Record<string, string> = {
+  heading: "Titre",
+  paragraph: "Paragraphe",
+  list: "Liste",
+  button: "Bouton",
+  divider: "Séparateur",
+  image: "Image",
+};
+
 export function CampaignEditor({ campaignId }: { campaignId?: string }) {
   const [campaign, setCampaign] = useState<Partial<Campaign>>({
     name: `Modèle d'accueil — ${COMMUNITY_NAME}`,
@@ -295,7 +304,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
           <div className="mb-3 flex flex-wrap gap-2">
             {(["heading", "paragraph", "list", "button", "divider"] as const).map((type) => (
               <Button key={type} variant="secondary" onClick={() => addBlock(type)}>
-                {type}
+                {BLOCK_LABELS[type]}
               </Button>
             ))}
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-medium">
@@ -315,7 +324,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
           <div className="space-y-3">
             {(campaign.blocks || []).map((block) => (
               <div key={block.id} className="rounded-xl border border-[#E5E7EB] p-3">
-                <p className="mb-2 text-xs uppercase tracking-wide text-[#64748B]">{block.type}</p>
+                <p className="mb-2 text-xs uppercase tracking-wide text-[#64748B]">{BLOCK_LABELS[block.type] ?? block.type}</p>
                 {block.type === "heading" || block.type === "paragraph" ? (
                   <Textarea value={block.text} onChange={(event) => updateBlock(block.id, { text: event.target.value })} rows={3} />
                 ) : null}
@@ -381,7 +390,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
           </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <Input value={testEmail} onChange={(event) => setTestEmail(event.target.value)} placeholder="email de test" />
-            <Button variant="secondary" onClick={sendTest}>
+            <Button variant="secondary" onClick={sendTest} className="whitespace-nowrap">
               Envoyer un mail de test
             </Button>
           </div>

@@ -66,7 +66,7 @@ export default function LoginPage() {
         </form>
         {demo ? (
           <p className="mt-4 rounded-lg bg-[#F8FAFC] p-3 text-sm text-[#475569]">
-            Mode démonstration : <strong>admin@zcashafrique.demo</strong> / <strong>ZcashAfrique2026!</strong>
+            Mode démonstration : <strong>admin@zcashafrique.demo</strong> / <strong className="whitespace-nowrap">ZcashAfrique2026!</strong>
           </p>
         ) : null}
       </Card>

@@ -103,15 +103,18 @@ export default function SettingsPage() {
             <div>
               <Label>Logo</Label>
               <Input value={branding.logoUrl} onChange={(event) => setBranding({ ...branding, logoUrl: event.target.value })} />
-              <input
-                type="file"
-                accept="image/*"
-                className="mt-2 text-sm"
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-medium">
+                Choisir un logo
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) uploadLogo(file);
                 }}
               />
+              </label>
             </div>
             <div>
               <Label>Typographie</Label>
