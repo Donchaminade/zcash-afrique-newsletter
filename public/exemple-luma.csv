@@ -1,0 +1,5 @@
+email,first_name,last_name,tags,source
+ama.koffi@example.tg,Ama,Koffi,luma|atelier,luma
+nouveau.membre@example.tg,Nouveau,Membre,atelier,luma
+AMA.KOFFI@example.tg,Ama,Koffi,luma,luma
+pas-un-email,Invalide,Ligne,luma,luma

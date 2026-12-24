@@ -1,0 +1,221 @@
+// Schéma Prisma équivalent — le runtime utilise le client `pg` + supabase/schema.sql.
+// Conservé pour les équipes qui préfèrent Prisma / Prisma Migrate.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          String   @id
+  name        String   @unique
+  slug        String   @unique
+  description String   @default("")
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  users       User[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId    String  @map("role_id")
+  module    String
+  canCreate Boolean @default(false) @map("can_create")
+  canRead   Boolean @default(false) @map("can_read")
+  canUpdate Boolean @default(false) @map("can_update")
+  canDelete Boolean @default(false) @map("can_delete")
+  role      Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, module])
+  @@map("role_permissions")
+}
+
+model User {
+  id               String    @id
+  email            String
+  emailNormalized  String    @unique @map("email_normalized")
+  name             String
+  passwordHash     String    @map("password_hash")
+  roleId           String    @map("role_id")
+  status           String    @default("active")
+  lastLoginAt      DateTime? @map("last_login_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  role             Role      @relation(fields: [roleId], references: [id])
+
+  @@map("users")
+}
+
+model Contact {
+  id               String    @id
+  email            String
+  emailNormalized  String    @unique @map("email_normalized")
+  firstName        String    @default("") @map("first_name")
+  lastName         String    @default("") @map("last_name")
+  tags             String[]
+  source           String    @default("manuel")
+  status           String    @default("active")
+  unsubscribedAt   DateTime? @map("unsubscribed_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@map("contacts")
+}
+
+model Segment {
+  id           String   @id
+  name         String
+  description  String   @default("")
+  filterStatus String?  @map("filter_status")
+  filterTags   String[] @map("filter_tags")
+  filterSource String?  @map("filter_source")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("segments")
+}
+
+model Campaign {
+  id           String    @id
+  name         String
+  subject      String    @default("")
+  preheader    String    @default("")
+  fromName     String    @default("") @map("from_name")
+  fromEmail    String    @default("") @map("from_email")
+  replyTo      String    @default("") @map("reply_to")
+  htmlContent  String    @default("") @map("html_content")
+  blocks       Json      @default("[]")
+  segmentIds   String[]  @map("segment_ids")
+  status       String    @default("draft")
+  sendMode     String    @default("immediate") @map("send_mode")
+  timezone     String    @default("Africa/Lome")
+  scheduledAt  DateTime? @map("scheduled_at")
+  endsAt       DateTime? @map("ends_at")
+  recurrence   String    @default("unique")
+  nextRunAt    DateTime? @map("next_run_at")
+  lastRunAt    DateTime? @map("last_run_at")
+  createdBy    String?   @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("campaigns")
+}
+
+model CampaignRecipient {
+  id           String    @id
+  campaignId   String    @map("campaign_id")
+  contactId    String    @map("contact_id")
+  email        String
+  status       String    @default("queued")
+  provider     String?
+  errorMessage String?   @map("error_message")
+  queuedAt     DateTime  @default(now()) @map("queued_at")
+  sentAt       DateTime? @map("sent_at")
+
+  @@unique([campaignId, contactId])
+  @@map("campaign_recipients")
+}
+
+model MediaAsset {
+  id               String   @id
+  filename         String
+  mimeType         String   @map("mime_type")
+  sizeBytes        Int      @default(0) @map("size_bytes")
+  storageProvider  String   @map("storage_provider")
+  publicUrl        String   @map("public_url")
+  storageKey       String?  @map("storage_key")
+  width            Int?
+  height           Int?
+  altText          String   @default("") @map("alt_text")
+  uploadedBy       String?  @map("uploaded_by")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("media_assets")
+}
+
+model BrandingSettings {
+  id               String   @id @default("default")
+  organizationName String   @default("Zcash Afrique") @map("organization_name")
+  slogan           String   @default("La confidentialité n'a pas de frontières. Construisons ensemble.") @map("slogan")
+  mission          String   @default("Zcash Afrique rassemble les passionnés, développeurs, utilisateurs, entrepreneurs et contributeurs qui souhaitent découvrir Zcash et participer à son développement dans l'espace francophone. Mission : rendre la confidentialité financière et les technologies de protection de la vie privée plus accessibles grâce à l'éducation, aux échanges et à la collaboration.")
+  audience         String   @default("Ouvert à tous : débutants, étudiants, développeurs, builders, entrepreneurs, chercheurs et personnes intéressées par la confidentialité numérique. Aucune expérience préalable de la blockchain n'est requise.")
+  logoUrl          String   @default("") @map("logo_url")
+  primaryColor     String   @default("#0F172A") @map("primary_color")
+  accentColor      String   @default("#C88A1E") @map("accent_color")
+  backgroundColor  String   @default("#F8FAFC") @map("background_color")
+  fontFamily       String   @default("Georgia, serif") @map("font_family")
+  senderName       String   @default("Zcash Afrique") @map("sender_name")
+  senderEmail      String   @default("communaute@zcashafrique.demo") @map("sender_email")
+  replyTo          String   @default("contact@zcashafrique.demo") @map("reply_to")
+  signature        String   @default("La confidentialité n'a pas de frontières. Construisons ensemble.\nL'équipe Zcash Afrique")
+  footerText       String   @default("Zcash Afrique — communauté francophone autour de Zcash et de la confidentialité financière. Vous recevez ce message car vous êtes inscrit à notre lettre d'information.") @map("footer_text")
+  websiteUrl       String   @default("https://zcashafrique.medium.com/") @map("website_url")
+  socialX          String   @default("https://x.com/ZcashAfrique") @map("social_x")
+  socialWhatsapp   String   @default("https://chat.whatsapp.com/CeJKB22WC5u1vyAICgVU11?s=cl&p=i&iam=2") @map("social_whatsapp")
+  socialTelegram   String   @default("https://t.me/ZcashAfrique") @map("social_telegram")
+  socialMedium     String   @default("https://zcashafrique.medium.com/") @map("social_medium")
+  socialSubstack   String   @default("https://zcashafrique.substack.com/") @map("social_substack")
+  socialGleyo      String   @default("http://gleyo.app/ZcashAfrique") @map("social_gleyo")
+  socialLinkedin   String   @default("") @map("social_linkedin")
+  socialInstagram  String   @default("") @map("social_instagram")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("branding_settings")
+}
+
+model ProviderSettings {
+  id                  String   @id @default("default")
+  activeProvider      String   @default("sandbox") @map("active_provider")
+  liveSendingEnabled  Boolean  @default(false) @map("live_sending_enabled")
+  kitApiKey           String   @default("") @map("kit_api_key")
+  kitApiSecret        String   @default("") @map("kit_api_secret")
+  sesAccessKey        String   @default("") @map("ses_access_key")
+  sesSecretKey        String   @default("") @map("ses_secret_key")
+  sesRegion           String   @default("eu-west-1") @map("ses_region")
+  sesFromEmail        String   @default("") @map("ses_from_email")
+  smtpHost            String   @default("") @map("smtp_host")
+  smtpPort            Int      @default(587) @map("smtp_port")
+  smtpUser            String   @default("") @map("smtp_user")
+  smtpPassword        String   @default("") @map("smtp_password")
+  smtpSecure          Boolean  @default(false) @map("smtp_secure")
+  batchSize           Int      @default(50) @map("batch_size")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("provider_settings")
+}
+
+model AuditLog {
+  id          String   @id
+  userId      String?  @map("user_id")
+  userEmail   String?  @map("user_email")
+  module      String
+  action      String
+  entityId    String?  @map("entity_id")
+  entityLabel String?  @map("entity_label")
+  details     Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
+
+model SendLog {
+  id           String   @id
+  campaignId   String?  @map("campaign_id")
+  campaignName String?  @map("campaign_name")
+  recipientId  String?  @map("recipient_id")
+  contactId    String?  @map("contact_id")
+  email        String
+  status       String
+  provider     String
+  errorMessage String?  @map("error_message")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("send_logs")
+}
