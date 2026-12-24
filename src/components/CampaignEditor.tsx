@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ImagePlus, Monitor, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, ImagePlus, Monitor, Smartphone, Trash2 } from "lucide-react";
 import { Button, Card, Input, Label, Modal, Textarea } from "./ui";
 import {
   COMMUNITY_ACTIVITIES,
@@ -124,6 +124,38 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
     }));
   }
 
+  function moveBlock(blockId: string, direction: -1 | 1) {
+    setCampaign((current) => {
+      const blocks = [...(current.blocks || [])];
+      const index = blocks.findIndex((block) => block.id === blockId);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= blocks.length) return current;
+      [blocks[index], blocks[target]] = [blocks[target], blocks[index]];
+      return { ...current, blocks };
+    });
+  }
+
+  function duplicateBlock(blockId: string) {
+    setCampaign((current) => {
+      const blocks = [...(current.blocks || [])];
+      const index = blocks.findIndex((block) => block.id === blockId);
+      if (index < 0) return current;
+      const source = blocks[index];
+      const copy = { ...source, id: newId(), ...(source.type === "list" ? { items: [...source.items] } : {}) } as EmailBlock;
+      blocks.splice(index + 1, 0, copy);
+      return { ...current, blocks };
+    });
+  }
+
+  function removeBlock(blockId: string) {
+    setCampaign((current) => ({
+      ...current,
+      blocks: (current.blocks || []).filter((block) => block.id !== blockId),
+      // Un contenu HTML hérité ne doit pas réapparaître quand tous les blocs sont retirés.
+      htmlContent: "",
+    }));
+  }
+
   function addBlock(type: EmailBlock["type"]) {
     const block: EmailBlock =
       type === "heading"
@@ -192,7 +224,15 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
       body: JSON.stringify({ email: testEmail }),
     });
     const data = await response.json();
-    setMessage(data.sandbox ? "Mail de test simulé en sandbox." : data.result?.ok ? "Mail de test envoyé." : data.error);
+    if (!response.ok) {
+      setMessage(data.error || "Envoi du mail de test impossible.");
+    } else if (data.sandbox || data.result?.simulated) {
+      setMessage("Mail de test simulé en mode sandbox pour " + testEmail + ". Aucun email réel n'est parti.");
+    } else if (data.result?.ok) {
+      setMessage("Mail de test envoyé à " + testEmail + " uniquement.");
+    } else {
+      setMessage(data.result?.error || "Échec de l'envoi du mail de test.");
+    }
   }
 
   async function sendNow() {
@@ -258,7 +298,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
               <Label>Pré-en-tête</Label>
               <Input value={campaign.preheader || ""} onChange={(event) => setCampaign({ ...campaign, preheader: event.target.value })} />
             </div>
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3">
               <div>
                 <Label>Expéditeur</Label>
                 <Input value={campaign.fromName || ""} onChange={(event) => setCampaign({ ...campaign, fromName: event.target.value })} />
@@ -275,6 +315,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
             <div>
               <Label>Segments cibles</Label>
               <div className="flex flex-wrap gap-2">
+                {segments.length === 0 ? <p className="text-sm text-[#5F6368]">Aucun segment disponible.</p> : null}
                 {segments.map((segment) => {
                   const checked = (campaign.segmentIds || []).includes(segment.id);
                   return (
@@ -296,6 +337,11 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
                   );
                 })}
               </div>
+              <p className="mt-2 text-xs text-[#5F6368]">
+                {(campaign.segmentIds || []).length === 0
+                  ? "Aucun segment sélectionné : « Envoyer maintenant » viserait tous les contacts actifs. Pour tester, utilise « Envoyer un mail de test » avec une seule adresse."
+                  : "La campagne sera envoyée uniquement aux contacts des segments sélectionnés."}
+              </p>
             </div>
           </div>
         </Card>
@@ -322,28 +368,123 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
             </label>
           </div>
           <div className="space-y-3">
-            {(campaign.blocks || []).map((block) => (
-              <div key={block.id} className="rounded-xl border border-[#E5E7EB] p-3">
-                <p className="mb-2 text-xs uppercase tracking-wide text-[#5F6368]">{BLOCK_LABELS[block.type] ?? block.type}</p>
+            {(campaign.blocks || []).length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#D6D8DB] bg-[#F7F7F5] px-4 py-8 text-center">
+                <p className="text-sm font-medium text-[#111214]">Aucun bloc dans cette newsletter</p>
+                <p className="mt-1 text-sm text-[#5F6368]">Ajoute un titre, un paragraphe, une liste, un bouton, un séparateur ou une image avec les boutons ci-dessus.</p>
+              </div>
+            ) : null}
+            {(campaign.blocks || []).map((block, index, all) => (
+              <div key={block.id} data-block-id={block.id} data-block-type={block.type} className="rounded-xl border border-[#E5E7EB] p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="text-xs uppercase tracking-wide text-[#5F6368]">
+                    {index + 1}. {BLOCK_LABELS[block.type] ?? block.type}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveBlock(block.id, -1)}
+                      disabled={index === 0}
+                      aria-label={"Monter le bloc " + (BLOCK_LABELS[block.type] ?? block.type)}
+                      title="Monter"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#111214] transition-colors hover:border-[#C98A00] hover:bg-[#F7F7F5] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ArrowUp className="h-4 w-4" strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveBlock(block.id, 1)}
+                      disabled={index === all.length - 1}
+                      aria-label={"Descendre le bloc " + (BLOCK_LABELS[block.type] ?? block.type)}
+                      title="Descendre"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#111214] transition-colors hover:border-[#C98A00] hover:bg-[#F7F7F5] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ArrowDown className="h-4 w-4" strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => duplicateBlock(block.id)}
+                      aria-label={"Dupliquer le bloc " + (BLOCK_LABELS[block.type] ?? block.type)}
+                      title="Dupliquer"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#111214] transition-colors hover:border-[#C98A00] hover:bg-[#F7F7F5]"
+                    >
+                      <Copy className="h-4 w-4" strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeBlock(block.id)}
+                      aria-label={"Retirer le bloc " + (BLOCK_LABELS[block.type] ?? block.type)}
+                      title="Retirer"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#5F6368] transition-colors hover:border-[#F1C4C4] hover:bg-[#FDF2F2] hover:text-[#B91C1C]"
+                    >
+                      <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                    </button>
+                  </div>
+                </div>
                 {block.type === "heading" || block.type === "paragraph" ? (
-                  <Textarea value={block.text} onChange={(event) => updateBlock(block.id, { text: event.target.value })} rows={3} />
-                ) : null}
-                {block.type === "list" ? (
                   <Textarea
-                    value={block.items.join("\n")}
-                    onChange={(event) => updateBlock(block.id, { items: event.target.value.split("\n") })}
-                    rows={4}
+                    aria-label={block.type === "heading" ? "Texte du titre" : "Texte du paragraphe"}
+                    value={block.text}
+                    onChange={(event) => updateBlock(block.id, { text: event.target.value })}
+                    rows={3}
                   />
                 ) : null}
-                {block.type === "button" ? (
-                  <div className="grid gap-2 md:grid-cols-2">
-                    <Input value={block.label} onChange={(event) => updateBlock(block.id, { label: event.target.value })} />
-                    <Input value={block.href} onChange={(event) => updateBlock(block.id, { href: event.target.value })} />
+                {block.type === "list" ? (
+                  <div>
+                    <Textarea
+                      aria-label="Éléments de la liste"
+                      value={block.items.join("\n")}
+                      onChange={(event) => updateBlock(block.id, { items: event.target.value.split("\n") })}
+                      rows={4}
+                    />
+                    <p className="mt-1 text-xs text-[#5F6368]">Un élément par ligne. Efface une ligne pour retirer cet élément.</p>
                   </div>
                 ) : null}
+                {block.type === "button" ? (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div>
+                      <Label>Texte du bouton</Label>
+                      <Input aria-label="Texte du bouton" value={block.label} onChange={(event) => updateBlock(block.id, { label: event.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Lien du bouton</Label>
+                      <Input aria-label="Lien du bouton" value={block.href} onChange={(event) => updateBlock(block.id, { href: event.target.value })} />
+                    </div>
+                  </div>
+                ) : null}
+                {block.type === "divider" ? <p className="text-sm text-[#5F6368]">Ligne de séparation horizontale.</p> : null}
                 {block.type === "image" ? (
                   <div className="space-y-2">
-                    <Input value={block.alt} onChange={(event) => updateBlock(block.id, { alt: event.target.value })} placeholder="Texte alternatif" />
+                    {block.src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={block.src} alt={block.alt} className="max-h-40 rounded-lg border border-[#E5E7EB] object-contain" />
+                    ) : (
+                      <p className="text-sm text-[#5F6368]">Aucune image choisie.</p>
+                    )}
+                    <Input
+                      aria-label="Texte alternatif de l'image"
+                      value={block.alt}
+                      onChange={(event) => updateBlock(block.id, { alt: event.target.value })}
+                      placeholder="Texte alternatif"
+                    />
+                    {media.length > 0 ? (
+                      <select
+                        aria-label="Remplacer l'image"
+                        className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+                        value={block.src}
+                        onChange={(event) => {
+                          const asset = media.find((item) => item.publicUrl === event.target.value);
+                          if (asset) updateBlock(block.id, { src: asset.publicUrl, alt: block.alt || asset.altText });
+                        }}
+                      >
+                        <option value={block.src}>Remplacer par une image de la bibliothèque…</option>
+                        {media.map((asset) => (
+                          <option key={asset.id} value={asset.publicUrl}>
+                            {asset.filename}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
                     <p className="break-all text-xs text-[#5F6368]">{block.src}</p>
                   </div>
                 ) : null}
@@ -390,7 +531,7 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
           </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <Input value={testEmail} onChange={(event) => setTestEmail(event.target.value)} placeholder="email de test" />
-            <Button variant="secondary" onClick={sendTest} className="whitespace-nowrap">
+            <Button variant="secondary" onClick={sendTest} disabled={!testEmail} className="whitespace-nowrap">
               Envoyer un mail de test
             </Button>
           </div>
@@ -420,7 +561,9 @@ export function CampaignEditor({ campaignId }: { campaignId?: string }) {
 
       <Modal open={confirmSend} title="Confirmer l'envoi" onClose={() => setConfirmSend(false)}>
         <p className="text-sm text-[#4B4F54]">
-          L&apos;envoi immédiat place les destinataires en file. Tant que le mode sandbox est actif, aucun email réel n&apos;est envoyé.
+          L&apos;envoi immédiat place les destinataires en file
+          {(campaign.segmentIds || []).length === 0 ? " (tous les contacts actifs, car aucun segment n'est sélectionné)" : " (contacts des segments sélectionnés)"}.
+          Tant que le mode sandbox est actif, aucun email réel n&apos;est envoyé. Pour un essai sur une seule adresse, utilise plutôt « Envoyer un mail de test ».
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmSend(false)}>

@@ -41,45 +41,8 @@ export async function processSendBatch(origin: string) {
   let sent = 0;
   let failed = 0;
 
-  if (engine.id === "kit" && queued.length > 0) {
-    const campaign = await store.getCampaign(queued[0].campaignId);
-    if (campaign) {
-      const token = createUnsubscribeToken("kit-broadcast", "broadcast@zcashafrique.demo", campaign.id);
-      const unsubscribeUrl = `${origin.replace(/\/$/, "")}/unsubscribe/${token}`;
-      const html = renderCampaignHtml({ campaign, branding, unsubscribeUrl });
-      const result = await engine.send({
-        to: "broadcast",
-        subject: campaign.subject,
-        html,
-        fromName: campaign.fromName || branding.senderName,
-        fromEmail: campaign.fromEmail || branding.senderEmail,
-        replyTo: campaign.replyTo || branding.replyTo,
-        unsubscribeUrl,
-        previewText: campaign.preheader,
-      });
-      for (const recipient of queued.filter((item) => item.campaignId === campaign.id)) {
-        await store.updateRecipient(recipient.id, {
-          status: result.ok ? "sent" : "failed",
-          provider: "kit",
-          sentAt: result.ok ? nowIso() : null,
-          errorMessage: result.ok ? null : result.error || "Échec Kit",
-        });
-        await store.addSendLog({
-          campaignId: campaign.id,
-          campaignName: campaign.name,
-          recipientId: recipient.id,
-          contactId: recipient.contactId,
-          email: recipient.email,
-          status: result.ok ? "sent" : "failed",
-          provider: "kit",
-          errorMessage: result.ok ? "Broadcast Kit créé pour la campagne." : result.error || "Échec Kit",
-        });
-        if (result.ok) sent += 1;
-        else failed += 1;
-      }
-      return { processed: queued.length, sent, failed, provider: "kit", sandbox: false };
-    }
-  }
+  // Chaque destinataire est traite individuellement, quel que soit le moteur.
+  // Kit n'envoie plus de broadcast global : le provider filtre sur le seul destinataire.
 
   for (const recipient of queued) {
     const campaign = await store.getCampaign(recipient.campaignId);
