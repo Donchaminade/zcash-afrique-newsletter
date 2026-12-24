@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Input, Label } from "@/components/ui";
@@ -146,9 +145,6 @@ export default function LoginPage() {
         </div>
         <div className="mt-4 flex flex-col items-center gap-3">
           <InstallApp variant="button" />
-          <Link href="/" className="text-sm text-[#5F6368] underline decoration-[#F4B728] underline-offset-4">
-            Retour à l&apos;accueil
-          </Link>
         </div>
       </div>
     </main>
