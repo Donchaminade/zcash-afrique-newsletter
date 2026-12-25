@@ -58,10 +58,49 @@ async function ensureSingleTag(apiKey: string): Promise<number> {
   return id;
 }
 
+type KitPage = { has_next_page?: boolean; end_cursor?: string | null };
+
+// Chez Kit, GET /tags/{id}/subscribers et le filtre par identifiant de tag
+// peuvent renvoyer une liste vide alors que le tag est bien appliqué.
+// On détermine donc les membres en lisant les tags de chaque abonné
+// (GET /subscribers/{id}/tags), qui reflète fidèlement l'appartenance.
+async function listAllSubscribers(apiKey: string): Promise<KitSubscriber[]> {
+  const all: KitSubscriber[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 50; page++) {
+    const query = "?status=all&per_page=500" + (after ? "&after=" + encodeURIComponent(after) : "");
+    const result = await kitFetch(apiKey, "/subscribers" + query);
+    if (!result.ok) throw new Error("Kit v4 (abonnés): " + result.status + " " + result.text);
+    const data = result.data as { subscribers?: KitSubscriber[]; pagination?: KitPage };
+    all.push(...(data?.subscribers || []));
+    if (!data?.pagination?.has_next_page || !data.pagination.end_cursor) break;
+    after = data.pagination.end_cursor;
+  }
+  return all;
+}
+
+async function subscriberTagIds(apiKey: string, subscriberId: number): Promise<number[]> {
+  const ids: number[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 20; page++) {
+    const query = "?per_page=500" + (after ? "&after=" + encodeURIComponent(after) : "");
+    const result = await kitFetch(apiKey, "/subscribers/" + subscriberId + "/tags" + query);
+    if (!result.ok) throw new Error("Kit v4 (tags de l'abonné): " + result.status + " " + result.text);
+    const data = result.data as { tags?: { id: number }[]; pagination?: KitPage };
+    ids.push(...(data?.tags || []).map((tag) => Number(tag.id)));
+    if (!data?.pagination?.has_next_page || !data.pagination.end_cursor) break;
+    after = data.pagination.end_cursor;
+  }
+  return ids;
+}
+
 async function tagMembers(apiKey: string, tagId: number): Promise<KitSubscriber[]> {
-  const result = await kitFetch(apiKey, "/tags/" + tagId + "/subscribers?per_page=1000&status=all");
-  if (!result.ok) throw new Error("Kit v4 (membres du tag): " + result.status + " " + result.text);
-  return (result.data as { subscribers?: KitSubscriber[] })?.subscribers || [];
+  const members: KitSubscriber[] = [];
+  for (const subscriber of await listAllSubscribers(apiKey)) {
+    const tags = await subscriberTagIds(apiKey, subscriber.id);
+    if (tags.includes(Number(tagId))) members.push(subscriber);
+  }
+  return members;
 }
 
 /**
